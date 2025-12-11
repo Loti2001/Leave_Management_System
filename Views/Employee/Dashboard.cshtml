@@ -1,0 +1,94 @@
+﻿@model Leave_Management_System.Models.ViewModels.EmployeeDashboardViewModel
+
+<h2>Employee Dashboard</h2>
+
+<!-- Leave Balance -->
+<h3>Leave Balance</h3>
+<p>Entitled Days: @Model.LeaveBalance.EntitledDays</p>
+<p>Used Days: @Model.LeaveBalance.UsedDays</p>
+<p>Remaining Days: @Model.LeaveBalance.RemainingDays</p>
+
+<!-- Current Status -->
+@if (!string.IsNullOrWhiteSpace(Model.CurrentLeaveStatus))
+{
+    <div class="alert alert-info mt-3">
+        <strong>Current status:</strong> @Model.CurrentLeaveStatus
+    </div>
+}
+
+<!-- Leave History -->
+<h3 class="mt-4">My Leave Requests</h3>
+
+@functions {
+    string StatusBadgeClass(string status)
+    {
+        if (string.IsNullOrWhiteSpace(status)) return "badge bg-secondary";
+        return status switch
+        {
+            var s when s.Contains("ApprovedByHOD", StringComparison.OrdinalIgnoreCase) => "badge bg-success",
+            var s when s.Contains("ApprovedBySupervisor", StringComparison.OrdinalIgnoreCase) => "badge bg-warning text-dark",
+            var s when s.Contains("Rejected", StringComparison.OrdinalIgnoreCase) => "badge bg-danger",
+            var s when s.Contains("Pending", StringComparison.OrdinalIgnoreCase) => "badge bg-secondary",
+            var s when s.Equals("Approved", StringComparison.OrdinalIgnoreCase) => "badge bg-success",
+            _ => "badge bg-secondary"
+        };
+    }
+}
+
+@if (Model.MyRequests == null || !Model.MyRequests.Any())
+{
+    <p class="text-muted">No leaves to display.</p>
+}
+else
+{
+    <div class="accordion" id="myRequestsAccordion">
+        @{
+            var index = 0;
+        }
+        @foreach (var request in Model.MyRequests)
+        {
+            var headingId = $"heading_{index}";
+            var collapseId = $"collapse_{index}";
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="@headingId">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#@collapseId"
+                            aria-expanded="false"
+                            aria-controls="@collapseId">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <div>
+                                <strong>@request.Title</strong><br />
+                                <small class="text-muted">@request.FullName</small>
+                            </div>
+                            <span class="@StatusBadgeClass(request.Status)">@request.Status</span>
+                        </div>
+                    </button>
+                </h2>
+                <div id="@collapseId"
+                     class="accordion-collapse collapse"
+                     aria-labelledby="@headingId"
+                     data-bs-parent="#myRequestsAccordion">
+                    <div class="accordion-body">
+                        <table class="table table-sm table-borderless mb-0">
+                            <tbody>
+                                <tr><th>Employee ID</th><td>@request.EmployeeId</td></tr>
+                                <tr><th>Leave Type</th><td>@request.LeaveTypeName</td></tr>
+                                <tr><th>Start Date</th><td>@request.StartDate.ToShortDateString()</td></tr>
+                                <tr><th>End Date</th><td>@request.EndDate.ToShortDateString()</td></tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td><span class="@StatusBadgeClass(request.Status)">@request.Status</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            index++;
+        }
+    </div>
+}
+
+<a asp-action="Apply" asp-controller="Employee" class="btn btn-primary mt-3">Apply for Leave</a>

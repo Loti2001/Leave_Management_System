@@ -1,0 +1,39 @@
+﻿@model Leave_Management_System.Models.LeaveType
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h4 class="mb-0">Add Leave Type</h4>
+    </div>
+    <div class="card-body">
+        <form asp-action="AddLeaveType" method="post">
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="e.g. Annual Leave" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" placeholder="e.g AL-2025" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+
+
+            <div class="form-group mb-3">
+                <label asp-for="DefaultDays" class="form-label"></label>
+                <input asp-for="DefaultDays" class="form-control" placeholder="Enter max days of the leave type" />
+                <span asp-validation-for="DefaultDays" class="text-danger"></span>
+            </div>
+
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <input asp-for="Description" class="form-control" placeholder="Description of the leave type" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Dashboard" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

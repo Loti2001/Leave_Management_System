@@ -1,0 +1,29 @@
+﻿@model AuditLogViewModel
+
+@{
+    Layout = null; // No layout for PDF
+}
+
+<h2>Audit Log – @DateTime.Now.ToShortDateString()</h2>
+
+<table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in Model.Logs)
+        {
+            <tr>
+                <td>@log.Timestamp.ToLocalTime()</td>
+                <td>@log.UserName</td>
+                <td>@log.Action</td>
+                <td>@log.Details</td>
+            </tr>
+        }
+    </tbody>
+</table>

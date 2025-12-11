@@ -1,0 +1,43 @@
+﻿@model AuditLogViewModel
+
+<h2>Audit Log</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in Model.Logs)
+        {
+            <tr>
+                <td>@log.Timestamp.ToLocalTime()</td>
+                <td>@log.UserName</td>
+                <td>@log.Action</td>
+                <td>@log.Details</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between mt-3">
+    <a asp-action="AuditLogPdf" asp-route-page="@Model.CurrentPage" asp-route-pageSize="@Model.PageSize"
+       class="btn btn-info">Export PDF</a>
+
+    <div>
+        @{
+            int totalPages = (int)Math.Ceiling((double)Model.TotalCount / Model.PageSize);
+        }
+        @for (int p = 1; p <= totalPages; p++)
+        {
+            <a asp-action="AuditLog" asp-route-page="@p" asp-route-pageSize="@Model.PageSize"
+               class="btn btn-sm @(p == Model.CurrentPage ? "btn-primary" : "btn-outline-primary")">
+                @p
+            </a>
+        }
+    </div>
+</div>

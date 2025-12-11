@@ -1,0 +1,217 @@
+﻿@model Leave_Management_System.Models.ViewModels.HODDashboardViewModel
+
+<h2>HOD Dashboard</h2>
+
+<h3>Welcome, @Model.Profile.FullName (@Model.Profile.Role)</h3>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Total Employees</h5>
+                <p class="display-6">@Model.TotalEmployees</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Pending Requests</h5>
+                <p class="display-6 text-warning">@Model.PendingRequests</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Approved Requests</h5>
+                <p class="display-6 text-success">@Model.ApprovedRequests</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Rejected Requests</h5>
+                <p class="display-6 text-danger">@Model.RejectedRequests</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Department Leave Requests</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Employee ID</th>
+            <th>Full Name</th>
+            <th>Leave Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th style="width:160px">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.DepartmentLeaveRequests == null || !Model.DepartmentLeaveRequests.Any())
+        {
+            <tr>
+                <td colspan="8" class="text-center text-muted">No leave requests found.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var request in Model.DepartmentLeaveRequests)
+            {
+                <tr>
+                    <td>@request.EmployeeId</td>
+                    <td>@request.FullName</td>
+                    <td>@request.LeaveTypeName</td>
+                    <td>@request.StartDate.ToShortDateString()</td>
+                    <td>@request.EndDate.ToShortDateString()</td>
+                    <td>@request.Title</td>
+                    <td>
+                        @switch (request.Status?.ToLowerInvariant())
+                        {
+                            case var s when s != null && s.Contains("approved"):
+                                <span class="badge bg-success">@request.Status</span>
+                                ;
+                                break;
+                            case var s when s != null && s.Contains("rejected"):
+                                <span class="badge bg-danger">@request.Status</span>
+                                ;
+                                break;
+                            case var s when s != null && s.Contains("pending"):
+                                <span class="badge bg-warning text-dark">@request.Status</span>
+                                ;
+                                break;
+                            default:
+                                <span class="badge bg-secondary">@request.Status</span>
+                                ;
+                                break;
+                        }
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-success btn-sm me-1"
+                                data-bs-toggle="modal"
+                                data-bs-target="#approveModal"
+                                data-id="@request.Id"
+                                data-name="@request.FullName">
+                            Approve
+                        </button>
+
+                        <button type="button" class="btn btn-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#rejectModal"
+                                data-id="@request.Id"
+                                data-name="@request.FullName">
+                            Reject
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Approve" asp-controller="HOD" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Approve Leave Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="approveRequestId" name="id" />
+                    <div class="mb-3">
+                        <label for="approveFeedback" class="form-label">Feedback (optional)</label>
+                        <textarea id="approveFeedback" name="feedback" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="alert alert-secondary small">
+                        Approving will mark the request as approved and notify the employee.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Confirm Approve</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Reject" asp-controller="HOD" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Leave Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="rejectRequestId" name="id" />
+                    <div class="mb-3">
+                        <label for="rejectFeedback" class="form-label">Feedback (required)</label>
+                        <textarea id="rejectFeedback" name="feedback" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="alert alert-secondary small">
+                        Rejection will mark the request as rejected and notify the employee.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Confirm Reject</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var approveModalEl = document.getElementById('approveModal');
+            if (approveModalEl) {
+                approveModalEl.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var requestId = button?.getAttribute('data-id') ?? '';
+                    var name = button?.getAttribute('data-name') ?? '';
+                    var input = document.getElementById('approveRequestId');
+                    var feedback = document.getElementById('approveFeedback');
+
+                    if (input) input.value = requestId;
+                    if (feedback) feedback.value = ''; // clear previous feedback
+
+                    // update modal title with employee name
+                    var title = approveModalEl.querySelector('.modal-title');
+                    if (title) title.textContent = 'Approve Leave Request for ' + (name || 'employee');
+                });
+            }
+
+            var rejectModalEl = document.getElementById('rejectModal');
+            if (rejectModalEl) {
+                rejectModalEl.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var requestId = button?.getAttribute('data-id') ?? '';
+                    var name = button?.getAttribute('data-name') ?? '';
+                    var input = document.getElementById('rejectRequestId');
+                    var feedback = document.getElementById('rejectFeedback');
+
+                    if (input) input.value = requestId;
+                    if (feedback) feedback.value = ''; // clear previous feedback
+
+                    // update modal title with employee name
+                    var title = rejectModalEl.querySelector('.modal-title');
+                    if (title) title.textContent = 'Reject Leave Request for ' + (name || 'employee');
+                });
+            }
+        })();
+    </script>
+}
